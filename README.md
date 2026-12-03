@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Gestor de Canchas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web para administrar las canchas de fútbol, baloncesto y voleibol de un complejo deportivo, registrar las reservas de sus clientes y evitar conflictos de horarios.
 
-## About Laravel
+**Estudiante:** Santiago Pantoja Muñoz
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tecnologías
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13 (PHP 8.3 o superior)
+- MySQL / MariaDB (XAMPP)
+- Blade y Laravel Breeze (autenticación)
+- Tailwind CSS y Vite
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades
 
-## Learning Laravel
+- **Autenticación:** registro de usuarios, inicio y cierre de sesión con Laravel Breeze. Los módulos de canchas y reservas solo son accesibles para usuarios autenticados (middleware `auth`).
+- **Canchas:** CRUD completo (registrar, listar, editar y eliminar). No se puede eliminar una cancha que tenga reservas asociadas.
+- **Reservas:** CRUD completo con selección de la cancha en una lista desplegable.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Reglas de negocio (validadas en el servidor)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Cada reserva dura una hora y debe comenzar en una hora exacta (14:00, 15:00...).
+- Toda reserva nueva queda en estado **pendiente**; el estado se puede cambiar al editarla (pendiente, confirmada, cancelada).
+- El valor se calcula automáticamente con el precio por hora de la cancha. No se ingresa manualmente y se actualiza en el formulario al cambiar de cancha.
+- No se pueden crear reservas para canchas inactivas, ni cambiar una reserva a una cancha inactiva.
+- No pueden existir dos reservas vigentes (pendiente o confirmada) para la misma cancha, fecha y hora. Las canceladas no ocupan el horario. Al editar, la reserva no se cuenta a sí misma como conflicto.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Modelo de datos
 
-## Agentic Development
+- **canchas:** id, nombre, tipo (futbol, baloncesto, voleibol), precio_hora, estado (1 activa / 0 inactiva), timestamps.
+- **reservas:** id, cancha_id (FK a canchas.id), cliente, telefono, fecha, hora, valor, estado (pendiente, confirmada, cancelada), timestamps.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Relación: una cancha tiene muchas reservas; cada reserva pertenece a una cancha.
 
-```bash
-composer require laravel/boost --dev
+## Requisitos
 
-php artisan boost:install
-```
+- PHP 8.3 o superior con las extensiones pdo_mysql, mbstring, openssl, fileinfo y zip
+- Composer
+- Node.js y npm
+- MySQL o MariaDB (por ejemplo, el de XAMPP)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalación y ejecución
 
-## Contributing
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/saantiagg/gestor-canchas.git
+   cd gestor-canchas
+   ```
+2. Instalar las dependencias:
+   ```bash
+   composer install
+   npm install
+   ```
+3. Crear el archivo de configuración y la clave de la aplicación:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   En Windows (PowerShell) se puede usar `copy .env.example .env`.
+4. Crear en MySQL una base de datos llamada `gestor_canchas` (utf8mb4) y, si es necesario, ajustar `DB_USERNAME` y `DB_PASSWORD` en el `.env`.
+5. Crear las tablas:
+   ```bash
+   php artisan migrate
+   ```
+6. Compilar los estilos e iniciar el servidor:
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+7. Abrir http://127.0.0.1:8000, registrar un usuario e ingresar a los módulos **Canchas** y **Reservas** desde el menú.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Video demostrativo
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Enlace: _(agregar aquí el enlace del video)_
